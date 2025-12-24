@@ -1,0 +1,69 @@
+name: Train DCGAN (TensorFlow)
+description: Train a simple DCGAN on an NPZ dataset (images, labels) and export generator/discriminator + logs.
+
+inputs:
+  - name: dataset_npz
+    type: NPZ
+  - name: epochs
+    type: Integer
+    default: "10"
+  - name: batch_size
+    type: Integer
+    default: "128"
+  - name: latent_dim
+    type: Integer
+    default: "128"
+  - name: learning_rate
+    type: Float
+    default: "0.0001"
+  - name: beta_1
+    type: Float
+    default: "0.5"
+  - name: seed
+    type: Integer
+    default: "42"
+  - name: shuffle_buffer
+    type: Integer
+    default: "60000"
+
+outputs:
+  - name: generator_model
+    type: TensorflowModel
+  - name: discriminator_model
+    type: TensorflowModel
+  - name: training_log_csv
+    type: CSV
+  - name: train_summary_json
+    type: JSON
+
+implementation:
+  container:
+    image: gan-tangle:latest
+    command:
+      - python
+      - /app/train_dcgan.py
+    args:
+      - "--dataset_npz"
+      - { inputPath: dataset_npz }
+      - "--epochs"
+      - { inputValue: epochs }
+      - "--batch_size"
+      - { inputValue: batch_size }
+      - "--latent_dim"
+      - { inputValue: latent_dim }
+      - "--learning_rate"
+      - { inputValue: learning_rate }
+      - "--beta_1"
+      - { inputValue: beta_1 }
+      - "--seed"
+      - { inputValue: seed }
+      - "--shuffle_buffer"
+      - { inputValue: shuffle_buffer }
+      - "--out_generator"
+      - { outputPath: generator_model }
+      - "--out_discriminator"
+      - { outputPath: discriminator_model }
+      - "--out_csv"
+      - { outputPath: training_log_csv }
+      - "--out_summary"
+      - { outputPath: train_summary_json }

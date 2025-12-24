@@ -1,0 +1,66 @@
+name: Prepare TFDS Images (NPZ)
+description: Download a TFDS dataset split, resize/normalize images, and write NPZ + meta JSON + preview PNG.
+
+inputs:
+  - name: dataset_name
+    type: String
+    default: "fashion_mnist"
+  - name: split
+    type: String
+    default: "train"
+  - name: image_key
+    type: String
+    default: "image"
+  - name: label_key
+    type: String
+    default: "label"
+  - name: image_size
+    type: Integer
+    default: "28"
+  - name: channels
+    type: Integer
+    default: "1"
+  - name: max_examples
+    type: Integer
+    default: "0"
+  - name: seed
+    type: Integer
+    default: "42"
+
+outputs:
+  - name: dataset_npz
+    type: NPZ
+  - name: dataset_meta_json
+    type: JSON
+  - name: preview_png
+    type: PNG
+
+implementation:
+  container:
+    image: gan-tangle:latest
+    command:
+      - python
+      - /app/prepare_tfds_images.py
+    args:
+      - "--dataset_name"
+      - { inputValue: dataset_name }
+      - "--split"
+      - { inputValue: split }
+      - "--image_key"
+      - { inputValue: image_key }
+      - "--label_key"
+      - { inputValue: label_key }
+      - "--image_size"
+      - { inputValue: image_size }
+      - "--channels"
+      - { inputValue: channels }
+      - "--max_examples"
+      - { inputValue: max_examples }
+      - "--seed"
+      - { inputValue: seed }
+      - "--out_npz"
+      - { outputPath: dataset_npz }
+      - "--out_meta"
+      - { outputPath: dataset_meta_json }
+      - "--out_preview"
+      - { outputPath: preview_png }

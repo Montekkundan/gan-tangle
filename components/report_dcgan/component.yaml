@@ -1,0 +1,65 @@
+name: Report DCGAN Run
+description: Plot loss curves and sample images using the exported generator model.
+
+inputs:
+  - name: training_log_csv
+    type: CSV
+  - name: generator_model
+    type: TensorflowModel
+  - name: latent_dim
+    type: Integer
+    default: "128"
+  - name: num_samples
+    type: Integer
+    default: "16"
+  - name: grid_rows
+    type: Integer
+    default: "4"
+  - name: grid_cols
+    type: Integer
+    default: "4"
+  - name: seed
+    type: Integer
+    default: "42"
+
+outputs:
+  - name: loss_plot_png
+    type: PNG
+  - name: samples_zip
+    type: Zip
+  - name: run_summary_txt
+    type: Text
+  - name: report_dir
+    type: Directory
+
+implementation:
+  container:
+    image: gan-tangle:latest
+    command:
+      - python
+      - /app/report_dcgan.py
+    args:
+      - "--training_log_csv"
+      - { inputPath: training_log_csv }
+      - "--generator_model"
+      - { inputPath: generator_model }
+      - "--latent_dim"
+      - { inputValue: latent_dim }
+      - "--num_samples"
+      - { inputValue: num_samples }
+      - "--grid_rows"
+      - { inputValue: grid_rows }
+      - "--grid_cols"
+      - { inputValue: grid_cols }
+      - "--seed"
+      - { inputValue: seed }
+
+      - "--out_loss_plot"
+      - { outputPath: loss_plot_png }
+      - "--out_samples_zip"
+      - { outputPath: samples_zip }
+      - "--out_run_summary"
+      - { outputPath: run_summary_txt }
+
+      - "--out_report_dir"
+      - { outputPath: report_dir }
